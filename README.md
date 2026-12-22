@@ -2,11 +2,11 @@
 
 **Semester Project · AI-341 Deep Neural Networks**
 
-Yes, but the gains were small. In 2024, predicting the next session’s log return with an LSTM reduced mean absolute error by **1.93 basis points on KSE-100 and 1.03 on KMI-30** compared with predicting no change. A simpler feedforward network came within 0.14 basis points of the LSTM on both indices.
+Yesterday’s close can track today’s index level closely while predicting no movement at all. I tested whether the previous 20 daily returns helped predict the direction and size of the next move in the KSE-100 and KMI-30, from one to twenty trading sessions ahead.
+
+In 2024, predicting the next session’s log return with an LSTM reduced mean absolute error by **1.93 basis points on KSE-100 and 1.03 on KMI-30** compared with predicting no change. A simpler feedforward network came within 0.14 basis points of the LSTM on both indices.
 
 ![Actual closes, previous closes and LSTM forecasts over the first 20 trading sessions of 2024](first-20-sessions.png)
-
-Yesterday’s close already tracks today’s level closely. That’s why I scored returns: copying the last close is a forecast of zero movement.
 
 ## Does the advantage hold over longer horizons?
 
