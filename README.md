@@ -1,10 +1,14 @@
-# Can an LSTM beat yesterday’s close?
+# Multi-Horizon Forecasting of KSE-100 and KMI-30 Index Returns
 
 **Semester Project · AI-341 Deep Neural Networks**
 
-Suppose an index closes at 100,000 points today and 101,000 tomorrow. A forecast that simply repeats today’s close will look almost perfect on a chart spanning years. Yet it missed the entire 1,000-point move. That makes **predicting the change** a more useful test than matching the shape of the price chart.
+## Introduction
 
-I used daily closes from 2017–2024 for two Pakistan Stock Exchange indices, the KSE-100 and KMI-30. The first question was whether an LSTM, a neural network that reads observations in sequence, could use the last 20 daily returns to beat a forecast of no change. The second was whether it did any better than simpler models given the same information.
+Stock index levels often change by a small fraction of their value from one trading session to the next. A forecast that simply repeats the latest closing level can therefore follow the observed price series closely without anticipating any change. Evaluating forecasts of returns makes it possible to measure how much a model improves on this no-change baseline.
+
+This study examines the predictive value of recent daily returns for two Pakistan Stock Exchange indices, the KSE-100 and KMI-30. Using closing levels from 2017 through 2024, I first evaluated a long short-term memory (LSTM) network that uses the previous 20 daily returns to forecast the next session’s return.
+
+I then compared 19 forecasting methods, including statistical baselines, machine learning models, neural networks and ensembles. The comparison covers 1, 5, 10 and 20 trading sessions ahead. I refitted the models before each quarter of 2023 and 2024 and evaluated all methods on the same forecast dates within each horizon.
 
 [Read the notebook](study.ipynb) · [Compare all 19 methods](scores.csv)
 
@@ -14,9 +18,9 @@ In 2024 the LSTM reduced the average absolute error in daily log returns by **1.
 
 ![Actual closes, previous closes and LSTM forecasts over the first 20 trading sessions of 2024](first-20-sessions.png)
 
-## Does the advantage hold over longer horizons?
+## Comparison across forecast horizons
 
-I compared 19 methods over eight quarterly refits in 2023–24. The LSTM had the lowest error in just one of eight comparisons: KSE-100 ten sessions ahead. Its error was 340.85 basis points versus 352.98 for the random walk, a **3.44% reduction**. It beat the random walk in five of eight quarters. The 95% block bootstrap interval for the gain included zero (−1.62 to +27.32 basis points).
+The LSTM had the lowest error in just one of eight comparisons: KSE-100 ten sessions ahead. Its error was 340.85 basis points versus 352.98 for the random walk, a **3.44% reduction**. It beat the random walk in five of eight quarters. The 95% block bootstrap interval for the gain included zero (−1.62 to +27.32 basis points).
 
 ![Percentage reduction in mean absolute error versus a random walk by index and forecast horizon](comparison.png)
 
