@@ -1,5 +1,7 @@
 # Can an LSTM beat yesterday’s close?
 
+**Semester Project · AI-341 Deep Neural Networks**
+
 Yes, but the gains were small. In 2024, predicting the next session’s log return with an LSTM reduced mean absolute error by **1.93 basis points on KSE-100 and 1.03 on KMI-30** compared with predicting no change. A simpler feedforward network came within 0.14 basis points of the LSTM on both indices.
 
 ![Actual closes, previous closes and LSTM forecasts over the first 20 trading sessions of 2024](first-20-sessions.png)
