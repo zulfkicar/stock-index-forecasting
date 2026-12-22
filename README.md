@@ -2,9 +2,15 @@
 
 **Semester Project · AI-341 Deep Neural Networks**
 
-Yesterday’s close can track today’s index level closely while predicting no movement at all. I tested whether the previous 20 daily returns helped predict the direction and size of the next move in the KSE-100 and KMI-30, from one to twenty trading sessions ahead.
+Suppose an index closes at 100,000 points today and 101,000 tomorrow. A forecast that simply repeats today’s close will look almost perfect on a chart spanning years. Yet it missed the entire 1,000-point move. That makes **predicting the change** a more useful test than matching the shape of the price chart.
 
-In 2024, predicting the next session’s log return with an LSTM reduced mean absolute error by **1.93 basis points on KSE-100 and 1.03 on KMI-30** compared with predicting no change. A simpler feedforward network came within 0.14 basis points of the LSTM on both indices.
+I used daily closes from 2017–2024 for two Pakistan Stock Exchange indices, the KSE-100 and KMI-30. The first question was whether an LSTM, a neural network that reads observations in sequence, could use the last 20 daily returns to beat a forecast of no change. The second was whether it did any better than simpler models given the same information.
+
+[Read the notebook](study.ipynb) · [Compare all 19 methods](scores.csv)
+
+## Predicting the next trading session
+
+In 2024 the LSTM reduced the average absolute error in daily log returns by **1.93 basis points on KSE-100 and 1.03 on KMI-30** compared with no change. One basis point is 0.01 percentage points. A simpler feedforward network came within 0.14 basis points of the LSTM on both indices.
 
 ![Actual closes, previous closes and LSTM forecasts over the first 20 trading sessions of 2024](first-20-sessions.png)
 
