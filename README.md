@@ -2,38 +2,34 @@
 
 **Semester Project · AI-341 Deep Neural Networks**
 
-## Introduction
+Repeating yesterday’s closing value can produce a convincing stock market chart. It also predicts no change at all. I tested whether a neural network could do better by forecasting returns instead of index levels.
 
-Stock index levels often change by a small fraction of their value from one trading session to the next. A forecast that simply repeats the latest closing level can therefore follow the observed price series closely without anticipating any change. Evaluating forecasts of returns makes it possible to measure how much a model improves on this no-change baseline.
+I used daily KSE-100 and KMI-30 closes from 2017 through 2024. I measured the average size of each forecast error in basis points. One basis point is 0.01 percentage points.
 
-This study examines the predictive value of recent daily returns for two Pakistan Stock Exchange indices, the KSE-100 and KMI-30. Using closing levels from 2017 through 2024, I first evaluated a long short-term memory (LSTM) network that uses the previous 20 daily returns to forecast the next session’s return.
+## Predicting the next day
 
-I then compared 19 forecasting methods, including statistical baselines, machine learning models, neural networks and ensembles. The comparison covers 1, 5, 10 and 20 trading sessions ahead. I refitted the models before each quarter of 2023 and 2024 and evaluated all methods on the same forecast dates within each horizon.
+I trained a long short-term memory network (LSTM) to read 20 daily returns in sequence and predict the next one. I trained it on data through 2022, chose its settings using 2023 and tested it in 2024.
 
-[Read the notebook](study.ipynb) · [Compare all 19 methods](scores.csv)
+![Two LSTMs read 20 returns. The first maps eight hidden units to one forecast. The quarterly model maps twelve units to four forecasts.](lstm.svg)
 
-## Predicting the next trading session
+At each step, the [LSTM](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) decides how much past information to keep and what to add from the new return. Its output gate controls how much of that memory passes into the hidden state. I checked this calculation step by step against [PyTorch](https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html).
 
-In 2024 the LSTM reduced the average absolute error in daily log returns by **1.93 basis points on KSE-100 and 1.03 on KMI-30** compared with no change. One basis point is 0.01 percentage points. A simpler feedforward network came within 0.14 basis points of the LSTM on both indices.
+Only the final hidden state goes to the output layer. The [next-day model](study.ipynb) uses eight hidden units. The [quarterly model](forecast.py) uses twelve and predicts four cumulative returns directly. Its 20-day forecast does not depend on its one-day prediction.
 
-![Actual closes, previous closes and LSTM forecasts over the first 20 trading sessions of 2024](first-20-sessions.png)
+Compared with predicting no change, the LSTM cut the average error by **1.93 basis points on KSE-100 and 1.03 on KMI-30**. A simpler feedforward network came within 0.14 basis points on both indices.
 
-## Comparison across forecast horizons
+![Actual and predicted closing levels in the first 20 sessions of 2024](first-20-sessions.png)
 
-The LSTM had the lowest error in just one of eight comparisons: KSE-100 ten sessions ahead. Its error was 340.85 basis points versus 352.98 for the random walk, a **3.44% reduction**. It beat the random walk in five of eight quarters. The 95% block bootstrap interval for the gain included zero (−1.62 to +27.32 basis points).
+## Forecasting further ahead
 
-![Percentage reduction in mean absolute error versus a random walk by index and forecast horizon](comparison.png)
+I compared 19 methods at 1, 5, 10 and 20 trading days ahead. I updated the models before each quarter in 2023 and 2024. Each method used the same test dates for a given horizon. The random walk, our simplest comparison, predicts that the closing value will stay where it is.
 
-[All scores](scores.csv) · [Quarterly results](quarters.csv) · [Split dates](folds.csv) · [Methods](METHODS.md)
+The LSTM had the lowest average error in **one of eight comparisons**: the KSE-100 ten days ahead. Its error was 3.44% lower than the random walk’s, but it beat that baseline in only five of eight quarters. The 95% interval for the improvement ran from −1.62 to +27.32 basis points, so the lead was uncertain.
 
-## Quick start
+![Forecast errors compared with a random walk for both indices and all four horizons](comparison.png)
 
-[Open the saved notebook](study.ipynb) to see both experiments without installing anything. To run the simulated example locally, use Python 3.13 in a fresh environment from this directory. This trains models on the CPU.
+A forecast based on the average daily return so far beat the random walk in all eight comparisons. Giving more weight to models with smaller recent errors beat the random walk in seven comparisons. Simply averaging the same forecasts worked about as well.
 
-```sh
-python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.0
-python -m pip install -r requirements.txt
-python verify.py
-```
+The saved results use historical prices. The default local run uses simulated data. [Historical input instructions](METHODS.md#run-the-notebook)
 
-For the historical run, [prepare and check your own exports](METHODS.md#run-the-notebook). The published results use Pakistan Stock Exchange index closes from KHistocks / Business Recorder. SCS Trade was a cross-check only. [Data credits](CREDITS.md).
+[Notebook](study.ipynb) · [All scores](scores.csv) · [Quarterly results](quarters.csv) · [Methods and setup](METHODS.md) · [Data sources](CREDITS.md)
