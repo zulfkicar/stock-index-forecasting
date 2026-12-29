@@ -1,35 +1,46 @@
-# Multi-Horizon Forecasting of KSE-100 and KMI-30 Index Returns
+# Forecasting KSE-100 and KMI-30 Returns with Recurrent Neural Networks
 
 **Semester Project · AI-341 Deep Neural Networks**
 
-Repeating yesterday’s closing value can produce a convincing stock market chart. It also predicts no change at all. I tested whether a neural network could do better by forecasting returns instead of index levels.
+Suppose an index closes at 100,000 today and 100,200 tomorrow. A forecast of 100,000 will look close on a chart, even though it missed the entire rise. I therefore measured how well the models predicted **returns**, rather than how closely two price curves followed each other.
 
-I used daily KSE-100 and KMI-30 closes from 2017 through 2024. I measured the average size of each forecast error in basis points. One basis point is 0.01 percentage points.
+I wanted to see whether a recurrent network could learn anything about the *change* in an index from its recent returns. I started with an LSTM that predicts the next trading day, then compared 19 methods over four forecast horizons. The LSTM had the lowest average error in one of the eight index and horizon combinations.
 
-## Predicting the next day
+[Open the notebook](study.ipynb) · [Model implementations](forecast.py) · [Full results](scores.csv)
 
-I trained a long short-term memory network (LSTM) to read 20 daily returns in sequence and predict the next one. I trained it on data through 2022, chose its settings using 2023 and tested it in 2024.
+## Predicting the next trading day
 
-![Two LSTMs read 20 returns. The first maps eight hidden units to one forecast. The quarterly model maps twelve units to four forecasts.](lstm.svg)
+I used 1,980 daily closing values for each index from January 2017 to December 2024. For each example, the input was a sequence of 20 daily log returns. The target was the return on the next trading day. I trained the model on data through 2022, selected a checkpoint using 2023 and evaluated it on 246 trading days in 2024.
 
-At each step, the [LSTM](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) decides how much past information to keep and what to add from the new return. Its output gate controls how much of that memory passes into the hidden state. I checked this calculation step by step against [PyTorch](https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html).
+![The next-day LSTM has eight hidden units and one output. The second network has twelve hidden units and four outputs.](lstm.svg)
 
-Only the final hidden state goes to the output layer. The [next-day model](study.ipynb) uses eight hidden units. The [quarterly model](forecast.py) uses twelve and predicts four cumulative returns directly. Its 20-day forecast does not depend on its one-day prediction.
+An [LSTM](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) updates its memory as it reads each return. I used the final hidden state to make the prediction. In the notebook I also worked through the gate calculations and checked them against [PyTorch](https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html).
 
-Compared with predicting no change, the LSTM cut the average error by **1.93 basis points on KSE-100 and 1.03 on KMI-30**. A simpler feedforward network came within 0.14 basis points on both indices.
+Compared with predicting zero return, the LSTM reduced mean absolute error by **1.93 basis points on the KSE-100** and **1.03 on the KMI-30**. A feedforward network using the same history came within 0.14 basis points of the LSTM on both indices. One basis point is 0.01 percentage points.
 
-![Actual and predicted closing levels in the first 20 sessions of 2024](first-20-sessions.png)
+![Actual and predicted closing levels over the first 20 trading sessions of 2024](first-20-sessions.png)
 
-## Forecasting further ahead
+## Comparing forecast horizons
 
-I compared 19 methods at 1, 5, 10 and 20 trading days ahead. I updated the models before each quarter in 2023 and 2024. Each method used the same test dates for a given horizon. The random walk, our simplest comparison, predicts that the closing value will stay where it is.
+For the second experiment I predicted returns over 1, 5, 10 and 20 trading days. The four-output LSTM predicts each horizon directly. It does not have to use its prediction for tomorrow to estimate the return over the next month.
 
-The LSTM had the lowest average error in **one of eight comparisons**: the KSE-100 ten days ahead. Its error was 3.44% lower than the random walk’s, but it beat that baseline in only five of eight quarters. The 95% interval for the improvement ran from −1.62 to +27.32 basis points, so the lead was uncertain.
+I evaluated the models one quarter at a time during 2023 and 2024. Before each quarter I updated the fitted models using earlier observations. Every method was scored on the same dates for a given horizon. This experiment includes 2023, so its one-day scores cover a different period from the first experiment.
 
-![Forecast errors compared with a random walk for both indices and all four horizons](comparison.png)
+The table shows the lowest mean absolute error for each index alongside the random walk (RW), which predicts zero return. All errors are in basis points.
 
-A forecast based on the average daily return so far beat the random walk in all eight comparisons. Giving more weight to models with smaller recent errors beat the random walk in seven comparisons. Simply averaging the same forecasts worked about as well.
+| Days ahead | KSE-100 model | MAE | RW | KMI-30 model | MAE | RW |
+|---:|:---|---:|---:|:---|---:|---:|
+| 1 | Extra Trees | 77.46 | 79.56 | Gradient boosting | 91.84 | 92.94 |
+| 5 | Random forest | 219.62 | 224.75 | Feedforward network | 241.61 | 244.76 |
+| 10 | LSTM | 340.85 | 352.98 | Historical mean | 355.15 | 358.89 |
+| 20 | GRU | 546.79 | 565.73 | Feedforward network | 518.61 | 535.62 |
 
-The saved results use historical prices. The default local run uses simulated data. [Historical input instructions](METHODS.md#run-the-notebook)
+![Forecast errors relative to the random walk for all 19 methods on both indices](comparison.png)
 
-[Notebook](study.ipynb) · [All scores](scores.csv) · [Quarterly results](quarters.csv) · [Methods and setup](METHODS.md) · [Data sources](CREDITS.md)
+For the KSE-100 ten days ahead, the LSTM reduced error by **3.44%** relative to the random walk. It did better in five of the eight quarters. The 95% interval for the improvement ran from −1.62 to +27.32 basis points, so the advantage was uncertain.
+
+The most consistent improvement came from a much simpler forecast: using the historical mean daily return beat the random walk in all eight comparisons. An ensemble that gave more weight to models with smaller recent errors beat it in seven. Giving every model the same weight worked about as well.
+
+## Running the comparison
+
+The notebook shows the historical results. The default example uses simulated data. [Data preparation and historical run](METHODS.md#run-the-notebook) · [Quarterly scores](quarters.csv) · [Training records](training.csv) · [Data sources](CREDITS.md)
